@@ -13,7 +13,7 @@ use async_trait::async_trait;
 use diesel::pg::PgConnection;
 use diesel::r2d2::{ConnectionManager, CustomizeConnection, Pool, PooledConnection};
 use diesel_migrations::{embed_migrations, EmbeddedMigrations, MigrationHarness};
-use rand::{seq::SliceRandom, thread_rng};
+use rand::{rng, seq::IndexedRandom};
 use star_constellation::api::NestedMessage;
 use std::env;
 use std::ops::DerefMut;
@@ -149,7 +149,7 @@ impl DBStorageConnections {
   }
 
   pub fn get(&self) -> Arc<Mutex<DBConnection>> {
-    self.conns.choose(&mut thread_rng()).unwrap().clone()
+    self.conns.choose(&mut rng()).unwrap().clone()
   }
 
   pub fn commit(&self) -> Result<(), PgStoreError> {
