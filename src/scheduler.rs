@@ -501,11 +501,7 @@ impl Scheduler {
     let source_cronjob = cronjobs.get(&cronjob_name).await?;
 
     // Extract the job template from the CronJob
-    let job_template = &source_cronjob
-      .spec
-      .as_ref()
-      .ok_or_else(|| anyhow::anyhow!("CronJob {} has no spec", cronjob_name))?
-      .job_template;
+    let job_template = &source_cronjob.spec.job_template;
 
     let now = UtcDateTime::now();
     let timestamp = format!(

@@ -1,0 +1,5 @@
+[advisories]
+ignore = [
+  # curve25519-dalek AVX-512 backend bug; not applicable since it requires nightly Rust and we build with stable
+  "RUSTSEC-2026-0620",
+]
