@@ -315,7 +315,7 @@ impl KafkaLagChecker {
       let partition_id = partition.id();
 
       // Get high watermark for this partition
-      let (_, high_watermark) = self
+      let (low_watermark, high_watermark) = self
         .consumer
         .fetch_watermarks(&self.topic, partition_id, Duration::from_secs(10))
         .map_err(RecordStreamError::from)?;
@@ -328,17 +328,25 @@ impl KafkaLagChecker {
         .committed_offsets(tpl, Duration::from_secs(10))
         .map_err(RecordStreamError::from)?;
 
-      // Only add to total lag if Offset::Offset is the variant
-      if let Some(elem) = committed_offsets
+      let committed_offset = committed_offsets
         .elements()
         .iter()
         .find(|elem| elem.partition() == partition_id)
-      {
-        if let Offset::Offset(committed_offset) = elem.offset() {
-          // Calculate lag for this partition
-          let partition_lag = high_watermark - committed_offset;
-          total_lag += partition_lag as usize; // Ensure non-negative
-        }
+        .and_then(|elem| match elem.offset() {
+          Offset::Offset(committed_offset) => Some(committed_offset),
+          _ => None,
+        });
+
+      if let Some(committed_offset) = committed_offset {
+        let partition_lag = high_watermark - committed_offset;
+        total_lag += partition_lag as usize; // Ensure non-negative
+        continue;
+      }
+
+      // No committed offset: fall back to the number of records still retained
+      let watermark_diff = high_watermark - low_watermark;
+      if watermark_diff > 0 {
+        total_lag += watermark_diff as usize;
       }
     }
 
