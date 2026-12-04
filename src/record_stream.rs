@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use derive_more::{Display, Error, From};
 use futures::future::{try_join_all, FutureExt};
-use rand::{seq::SliceRandom, thread_rng};
+use rand::{rng, seq::IndexedRandom};
 use rdkafka::client::{ClientContext, OAuthToken};
 use rdkafka::config::ClientConfig;
 use rdkafka::consumer::{
@@ -502,7 +502,7 @@ impl RecordStream for KafkaRecordStream {
 
   async fn queue_produce(&self, record: Vec<u8>) -> Result<(), RecordStreamError> {
     let producer_queues = self.producer_queues.read().await;
-    let (_, tx) = producer_queues.choose(&mut thread_rng()).unwrap();
+    let (_, tx) = producer_queues.choose(&mut rng()).unwrap();
     Ok(tx.send(record)?)
   }
 

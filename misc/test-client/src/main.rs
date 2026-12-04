@@ -2,7 +2,7 @@ use base64::{engine::general_purpose as base64_engine, Engine as _};
 use clap::Parser;
 use futures::future::try_join_all;
 use rand::rngs::StdRng;
-use rand::{Rng, SeedableRng};
+use rand::RngExt;
 use serde::{Deserialize, Serialize};
 use star_constellation::api::*;
 use star_constellation::randomness::testing::LocalFetcher;
@@ -139,12 +139,12 @@ async fn gen_random_msgs(cli_args: &CliArgs) -> Vec<String> {
     .map(|i| {
       let cli_args = cli_args.clone();
       tokio::spawn(async move {
-        let mut rng = StdRng::from_entropy();
+        let mut rng: StdRng = rand::make_rng();
         println!("Generating unique set {}", i);
 
         let measurement_layers: Vec<_> = (0..cli_args.layer_count)
           .map(|i| {
-            let r: u32 = rng.gen();
+            let r: u32 = rng.random();
             format!("layer{}|{}", i, r).as_bytes().to_vec()
           })
           .collect();

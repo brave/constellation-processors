@@ -1,6 +1,6 @@
 use derive_more::{Display, Error, From};
+use rand::rng;
 use rand::seq::IteratorRandom;
-use rand::thread_rng;
 use star_constellation::api::{
   key_recover, recover, NestedMessage, PartialMeasurement, SerializableNestedMessage,
 };
@@ -61,7 +61,7 @@ pub fn recover_key(
   let unencrypted_layers: Vec<_> = messages
     .iter()
     .map(|v| &v.unencrypted_layer)
-    .choose_multiple(&mut thread_rng(), msgs_to_use);
+    .sample(&mut rng(), msgs_to_use);
 
   Ok(key_recover(&unencrypted_layers, epoch_tag)?)
 }
