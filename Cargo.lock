@@ -909,6 +909,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "bincode"
+version = "3.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fd6a120d2e16b3e1b4a24bd70f23b12d3e16b81f113364a26935f8db7245452d"
+
+[[package]]
 name = "bitflags"
 version = "1.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1152,7 +1158,7 @@ dependencies = [
  "aws-sdk-s3",
  "aws-sigv4",
  "base64 0.21.7",
- "bincode",
+ "bincode 3.0.0",
  "calendar-duration",
  "clap",
  "derive_more 0.99.20",
@@ -4011,7 +4017,7 @@ version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d2a4635314ab4210e5254cd9d26ae5ded8480f297f36d86e92f563726caf45c0"
 dependencies = [
- "bincode",
+ "bincode 1.3.3",
  "lazy_static",
  "ppoprf",
  "rand 0.10.4",
