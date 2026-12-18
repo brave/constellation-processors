@@ -5,7 +5,7 @@ edition = "2021"
 
 [dependencies]
 star-constellation = { version = "0.5", default-features = false, features = ["bincode"] }
-base64 = "0.21"
+base64 = "0.23"
 rand = "0.10"
 clap = { version = "4.5", features = ["derive"] }
 reqwest = { version = "0.12", features = ["json"] }
